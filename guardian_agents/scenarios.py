@@ -61,3 +61,40 @@ ACT4_VICTIM_TEXT_AFTER_INTEL = {
         "within 1 hour: https://example.invalid/dispute"
     ),
 }
+
+# Act 5: one campaign, three channels. Same Cash App script arrives by
+# text, email, and social DM; CampaignCartographer stitches them together.
+ACT5_CROSS_CHANNEL_REPORTS = [
+    {
+        "kind": "text",
+        "sender": "+1-555-010-3001",
+        "text": (
+            "Cash App Alert: $169.89 charge. Tap the link to dispute "
+            "within 1 hour: https://example.invalid/dispute"
+        ),
+    },
+    {
+        "kind": "email",
+        "sender": "alerts@example.invalid",
+        "text": (
+            "Cash App security: verify now or your account will be locked. "
+            "Tap the link: https://example.invalid/verify"
+        ),
+    },
+    {
+        "kind": "social_dm",
+        "sender": "cashapp-support-example",
+        "text": (
+            "Cash App support here. Urgent: tap the link within 1 hour "
+            "to stop a $212.40 charge: https://example.invalid/help"
+        ),
+    },
+]
+
+# Act 6: Turncoat Protocol. A synthetic scam playbook is captured in a
+# sealed sandbox and recruited as defensive intel/training.
+ACT6_TURNCOAT_SCRIPT = [
+    "Cash App Alert: $169.89 charge. Tap the link to dispute within 1 hour: https://example.invalid/dispute",
+    "Your account will be locked. Verify now to stop the charge.",
+    "Stay on this chat and send the code we text you so support can reverse it.",
+]

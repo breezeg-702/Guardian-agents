@@ -231,3 +231,65 @@ class CrawlerScoutTest(unittest.TestCase):
         }, min_interval_s=2.0, sleep=sleeps.append, clock=lambda: now[0])
         scout.crawl_page("https://alerts.example.org/a")
         self.assertTrue(sleeps and sleeps[0] > 0)
+
+
+class Wave1TurncoatTest(unittest.TestCase):
+    """Campaign map, scam weather, recovery, and Turncoat Protocol."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "memory.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def team(self):
+        return GuardianTeam(LocalJSONMemory(self.path))
+
+    def test_campaign_cartographer_stitches_cross_channel_cases(self):
+        from guardian_agents.scenarios import ACT5_CROSS_CHANNEL_REPORTS
+        team = self.team()
+        for report in ACT5_CROSS_CHANNEL_REPORTS:
+            team.investigate(report)
+        campaign_map = team.campaign_map()
+        self.assertEqual(campaign_map["cases_examined"], 3)
+        self.assertEqual(len(campaign_map["campaigns"]), 1)
+        campaign = campaign_map["campaigns"][0]
+        self.assertEqual(campaign["case_count"], 3)
+        self.assertEqual(set(campaign["channels"]), {"text", "email", "social_dm"})
+        self.assertIn("cash app", campaign["brands"])
+        self.assertTrue(campaign["edges"])
+        self.assertIn("cross-channel", campaign["next_likely_move"])
+
+    def test_scam_weather_summarizes_wave(self):
+        from guardian_agents.scenarios import ACT5_CROSS_CHANNEL_REPORTS
+        team = self.team()
+        for report in ACT5_CROSS_CHANNEL_REPORTS:
+            team.investigate(report)
+        weather = team.scam_weather()
+        self.assertEqual(weather["cases_examined"], 3)
+        self.assertIn("cash app", weather["headline"])
+        self.assertEqual(weather["channels"]["email"], 1)
+
+    def test_recovery_captain_orders_and_dedupes_steps(self):
+        plan = self.team().recovery_plan(["sent_money", "shared_code"])
+        self.assertTrue(any("fraud freeze" in step for step in plan["steps"]))
+        self.assertTrue(any("Never share another code" in step for step in plan["steps"]))
+        self.assertEqual(len(plan["steps"]), len(set(plan["steps"])))
+
+    def test_turncoat_capture_is_contained_and_recruited(self):
+        from guardian_agents import SyntheticScamAgent
+        from guardian_agents.scenarios import ACT6_TURNCOAT_SCRIPT
+        team = self.team()
+        result = team.turncoat_capture(SyntheticScamAgent(ACT6_TURNCOAT_SCRIPT))
+        self.assertTrue(result["contained"])
+        self.assertFalse(result["contacted_real_systems"])
+        self.assertEqual(result["case"]["source"], "turncoat")
+        self.assertEqual(result["case"]["verdict"], "INTEL")
+        self.assertIn("code-theft-ask", result["case"]["signals"]["moves"])
+        self.assertIn("cash app", result["trainer"]["title"])
+        blob = self.path.read_text()
+        self.assertNotIn("555-010", blob)
+        # Turncoat intel is now shared memory a fresh team can match.
+        fresh = self.team().investigate(ACT2_SCAM_TEXT_ROTATED)
+        self.assertTrue(fresh["remembered"])

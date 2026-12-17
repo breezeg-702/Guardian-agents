@@ -89,3 +89,28 @@ rotating numbers is the attacker's whole trick.
    unaffected, sub-ms both modes (no speed claim).
 4. Demo UI + recorded walkthrough under 5 minutes.
 5. Submit by Jan 15 (two-day buffer).
+
+
+## Wave 1 + Turncoat expansion
+
+`guardian_agents/expansion.py` adds three agents over the same shared
+memory:
+
+- **CampaignCartographer (#7)** clusters SCAM/SUSPICIOUS/INTEL cases by
+  script overlap (brand, urgency, link lure, domains/URL shapes, RAT
+  permissions, app disguise, symptoms). Sender identity is excluded.
+  Connected components become campaigns with channels, sources, edges,
+  and a next-likely-move prediction.
+- **ScamWeather** summarizes stored cases into rising/falling brands,
+  channels, sources, and top urgency phrases.
+- **RecoveryCaptain (#8)** maps incident events (`tapped_link`,
+  `entered_password`, `shared_code`, `sent_money`, `installed_app`,
+  `remote_access`) to a deduplicated, urgency-ordered recovery plan.
+- **Handler (#9) / Turncoat Protocol** captures a synthetic scam agent
+  in a sealed sandbox with fake replies/data, extracts moves and script
+  fingerprints, stores intel tagged `source=turncoat`, and rebuilds the
+  playbook as a defensive trainer/detector. It never contacts real
+  people, accounts, money, or systems.
+
+Demo: `python3 examples/demo_wave1.py` (Act 5 cross-channel campaign,
+Scam Weather, RecoveryCaptain, Act 6 Turncoat). Tests: 16/16.

@@ -1,4 +1,4 @@
-"""The six Guardian Agents.
+"""The Guardian Agents.
 
 CrawlerScout (hunts public pages for intel) feeds the same shared
 memory the report pipeline reads:
@@ -14,6 +14,7 @@ import time
 from typing import Any
 
 from .crawler import CrawlerScout
+from .expansion import CampaignCartographer, Handler, RecoveryCaptain, ScamWeather
 from .memory import MemoryStore, hash_identifier
 from .signals import RAT_PERMISSIONS, extract_text_signals
 
@@ -200,8 +201,9 @@ class MemoryKeeper:
 
 
 class GuardianTeam:
-    """Six agents, one shared memory: CrawlerScout hunts public intel;
-    the other five work reports against everything memory holds."""
+    """Nine agents, one shared memory: CrawlerScout hunts public intel,
+    five agents work reports, CampaignCartographer maps campaigns,
+    RecoveryCaptain plans recovery, and Handler runs Turncoat Protocol."""
 
     def __init__(self, memory: MemoryStore, crawler: CrawlerScout | None = None) -> None:
         self.memory = memory
@@ -211,10 +213,30 @@ class GuardianTeam:
         self.pattern_matcher = PatternMatcher()
         self.warning_writer = WarningWriter()
         self.memory_keeper = MemoryKeeper()
+        self.campaign_cartographer = CampaignCartographer(memory)
+        self.scam_weather_agent = ScamWeather(memory)
+        self.recovery_captain = RecoveryCaptain()
+        self.handler = Handler(memory)
 
     def crawl(self, urls: list[str] | None = None) -> list[dict[str, Any]]:
         """CrawlerScout pass: store public-page intel in shared memory."""
         return self.crawler_scout.crawl(urls)
+
+    def campaign_map(self) -> dict[str, Any]:
+        """CampaignCartographer pass over everything shared memory holds."""
+        return self.campaign_cartographer.run()
+
+    def scam_weather(self) -> dict[str, Any]:
+        """Scam Weather early-warning summary from shared memory."""
+        return self.scam_weather_agent.report()
+
+    def recovery_plan(self, incident: dict[str, Any] | list[str]) -> dict[str, Any]:
+        """RecoveryCaptain ordered plan for an incident already underway."""
+        return self.recovery_captain.plan(incident)
+
+    def turncoat_capture(self, attacker: Any | None = None) -> dict[str, Any]:
+        """Handler captures a synthetic playbook in a sealed sandbox."""
+        return self.handler.capture(attacker)
 
     def investigate(self, report: dict[str, Any]) -> dict[str, Any]:
         started = time.perf_counter()

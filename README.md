@@ -8,7 +8,7 @@
 
 Scammers rotate numbers, spoof caller ID, and reskin the same script. A
 single agent working one report cold sees a stranger. A *team* sharing one
-memory sees a campaign. Guardian Agents is that team: six specialised
+memory sees a campaign. Guardian Agents is that team: nine specialised
 agents, one shared context layer (**Meko**, by YugabyteDB), and a decision
 trace for every verdict.
 
@@ -22,6 +22,9 @@ trace for every verdict.
 | **WarningWriter** | Plain-language verdict + what to do instead |
 | **MemoryKeeper** | Writes the case, verdict, warning, and decision trace into shared memory for every future agent |
 | **CrawlerScout** | Hunts first: fetches public scam-awareness pages (robots.txt obeyed, rate-limited, no logins) and files script intel tagged `source=crawler`, so reports can match intel gathered before any victim reported |
+| **CampaignCartographer** | Agent #7: stitches cases across text/email/DM/call into one attacker campaign graph and predicts the next move |
+| **RecoveryCaptain** | Agent #8: ordered recovery plan if someone tapped, paid, installed, shared a code, or gave remote access |
+| **Handler** | Agent #9: Turncoat Protocol — captures a synthetic scam playbook in a sealed sandbox, interrogates it with fake data, and recruits it as defensive intel/training |
 
 No single agent holds the full picture. The shared memory does.
 
@@ -56,6 +59,7 @@ python3 examples/demo.py                 # local-memory demo below
 python3 examples/demo_meko.py            # same Acts 1-2 against real Meko
 python3 examples/demo_crawler.py         # Act 4: crawler intel -> fresh-team match
 python3 examples/demo_crawler.py --live --meko  # + real CISA page into Meko
+python3 examples/demo_wave1.py           # Acts 5-6: campaign + Turncoat
 python3 examples/benchmark.py            # cold vs. remembered metrics
 python3 -m unittest discover -s tests -v # test suite
 ```
@@ -83,8 +87,17 @@ Requires Python 3.10+. No pip installs, no credentials for the local demo.
   intel alone: *"This script matches intel CrawlerScout gathered from
   public pages before it reached you."* Memory that grows from the
   wild, not just from reports.
-- **Close — the trace.** Replay both decisions from the stored traces and
-  show cold vs. remembered: time-to-verdict and context used.
+- **Act 5 — one campaign, three channels.** The same Cash App script
+  arrives by text, email, and social DM. CampaignCartographer stitches
+  them into Campaign #1, Scam Weather names the wave, and RecoveryCaptain
+  gives the ordered plan for a tapped link + shared code.
+- **Act 6 — The Turncoat.** Handler captures a synthetic scam agent in a
+  sealed sandbox, interrogates its playbook with fake replies, stores
+  turncoat intel in shared memory, and recruits it as a defensive
+  trainer: *"We don't just remember the attacker. We capture the
+  playbook and recruit it."*
+- **Close — the trace.** Replay decisions from stored traces and show
+  cold vs. remembered: time-to-verdict and context used.
 
 ## Judging-criteria mapping
 
@@ -114,7 +127,7 @@ Requires Python 3.10+. No pip installs, no credentials for the local demo.
 
 ## Status
 
-Six agents, synthetic scenarios, demo, and tests (12/12) run today on
+Nine agents, synthetic scenarios, demos, and tests (16/16) run today on
 local memory, and `MekoMemory` is wired to the real `guardian-agents`
 datapack (Acts 1-2 verified against Meko Cloud, 2026-12-16).
 CrawlerScout verified the same day: synthetic-page intel matched by a
@@ -123,8 +136,11 @@ phishing guidance, robots-allowed) stored as intel in the datapack.
 Cold-vs-remembered metrics measured 2026-12-16 (`docs/METRICS.md`):
 on rotated scam reskins a cold team calls 25% SCAM, a team with one
 seeded case in shared memory calls 75% — same 25% → 75% for RAT
-second victims, legit controls unaffected. Next milestones: Act 3
-on Meko, demo video (see `docs/ARCHITECTURE.md`).
+second victims, legit controls unaffected. Wave 1 + Turncoat built 2026-12-16:
+CampaignCartographer, Scam Weather, RecoveryCaptain, Handler/Turncoat
+Protocol, Act 5 cross-channel campaign demo, Act 6 Turncoat demo
+(`examples/demo_wave1.py`). Next milestones: Act 3 on Meko, demo video,
+and community immune memory (see `docs/EXPANSION.md`).
 
 ## License
 
