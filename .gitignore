@@ -1,0 +1,9 @@
+# Secrets — Meko credentials live in the environment, never in git
+.env
+*.env
+# Local shared-memory store (demo data)
+guardian_memory.json
+# Python
+__pycache__/
+*.pyc
+.venv/
